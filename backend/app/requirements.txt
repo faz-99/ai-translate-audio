@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+celery[redis]
+redis
+yt-dlp
+openai
+pydub
+ffmpeg-python
+python-multipart
+aiohttp
+requests
+boto3
+python-dotenv
+moviepy

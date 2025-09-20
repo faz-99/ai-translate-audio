@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  web:
+    build: .
+    volumes:
+      - ./app:/app
+      - ./data:/data
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ELEVEN_API_KEY=${ELEVEN_API_KEY}
+      - OUTPUT_DIR=/data/output
+      - TMP_DIR=/data/tmp
+  worker:
+    build: .
+    command: celery -A tasks.celery worker --loglevel=info
+    volumes:
+      - ./app:/app
+      - ./data:/data
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ELEVEN_API_KEY=${ELEVEN_API_KEY}
+      - OUTPUT_DIR=/data/output
+      - TMP_DIR=/data/tmp
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:

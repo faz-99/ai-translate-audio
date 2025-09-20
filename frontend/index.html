@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Audio Translate — Demo</title>
+    <style>body{font-family: Arial; padding:20px; max-width:800px; margin:auto}</style>
+  </head>
+  <body>
+    <h2>Audio Translate — Demo</h2>
+    <p>Paste a YouTube link or direct video link. Select target language. Submit. Check status.</p>
+    <input id="url" placeholder="https://www.youtube.com/watch?v=..." style="width:100%" />
+    <br/><br/>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="es">Spanish</option>
+      <option value="ur">Urdu</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+    </select>
+    <button id="submit">Translate</button>
+    <div id="result" style="margin-top:20px"></div>
+
+    <script>
+      const BASE = 'http://localhost:8000'
+      document.getElementById('submit').onclick = async () => {
+        const url = document.getElementById('url').value
+        const lang = document.getElementById('lang').value
+        const res = await fetch(BASE + '/submit', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({url, target_lang: lang})
+        })
+        const j = await res.json()
+        document.getElementById('result').innerHTML = `Queued. Task id: ${j.task_id} <br/>Check status: <a href='#' onclick='checkStatus("${j.task_id}");return false;'>check</a>`
+      }
+      window.checkStatus = async (id) => {
+        const r = await fetch(BASE + '/status/' + id)
+        const j = await r.json()
+        document.getElementById('result').innerText = JSON.stringify(j, null, 2)
+      }
+    </script>
+  </body>
+</html>
